@@ -1,0 +1,68 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Categories{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+  <h2 style="font-family:'Syne',sans-serif;" class="mb-0">Categories</h2>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="form-card">
+      <h6 style="font-family:'Syne',sans-serif;" class="mb-3">Add Category</h6>
+      <form method="POST" action="{{ url_for('admin_add_category') }}" class="d-flex gap-2">
+        <input type="text" name="name" class="form-control" placeholder="Category name" required>
+        <button type="submit" class="btn btn-accent">Add</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="admin-table-card">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>#</th><th>Name</th><th>Products</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for cat in categories %}
+          <tr>
+            <td class="text-muted">{{ cat.id }}</td>
+            <td class="fw-bold">{{ cat.category_name }}</td>
+            <td><span class="status-badge status-Processing">{{ cat.product_count }}</span></td>
+            <td>
+              <div class="d-flex gap-2">
+                <button class="btn-outline-accent btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ cat.id }}">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <form method="POST" action="{{ url_for('admin_delete_category', cat_id=cat.id) }}" onsubmit="return confirm('Delete category?')">
+                  <button type="submit" class="btn-sm-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% for cat in categories %}
+<div class="modal fade" id="editModal{{ cat.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg);">
+      <div class="modal-header" style="border-color:var(--border);">
+        <h6 class="modal-title" style="font-family:'Syne',sans-serif;">Edit Category</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_edit_category', cat_id=cat.id) }}">
+        <div class="modal-body">
+          <input type="text" name="name" class="form-control" value="{{ cat.category_name }}" required>
+        </div>
+        <div class="modal-footer" style="border-color:var(--border);">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

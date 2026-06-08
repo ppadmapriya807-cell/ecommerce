@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('home') }}" class="text-muted">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('products') }}" class="text-muted">Products</a></li>
+      <li class="breadcrumb-item active text-accent">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5 align-items-start">
+    <div class="col-md-6">
+      {% if product.image %}
+        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}" class="product-detail-img">
+      {% else %}
+        <div class="product-detail-placeholder"><span>🛍️</span><span style="font-size:1rem; margin-top:1rem;">{{ product.name }}</span></div>
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      {% if product.category_name %}
+        <div class="product-category mb-2">{{ product.category_name }}</div>
+      {% endif %}
+      <h1 style="font-family:'Syne',sans-serif; letter-spacing:-0.5px; font-size:2rem;">{{ product.name }}</h1>
+      <div class="d-flex align-items-center gap-3 my-3">
+        
+        <span class="product-price" style="font-size:2rem;">₹{{ '%.2f'|format(product.price) }}</span>
+        {% if product.stock > 0 %}
+          <span class="status-badge status-Delivered"><i class="bi bi-check-circle"></i> In Stock ({{ product.stock }})</span>
+        {% else %}
+          <span class="status-badge status-Cancelled"><i class="bi bi-x-circle"></i> Out of Stock</span>
+        {% endif %}
+      </div>
+      <p class="text-muted" style="line-height:1.8;">{{ product.description or 'No description available.' }}</p>
+
+      {% if product.stock > 0 %}
+      <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="mt-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <label class="form-label mb-0 text-muted small">Quantity:</label>
+          <div class="qty-row">
+            <button type="button" class="qty-btn" data-target="qty" data-dir="down">−</button>
+            <input type="number" name="quantity" id="qty" value="1" min="1" max="{{ product.stock }}">
+            <button type="button" class="qty-btn" data-target="qty" data-dir="up">+</button>
+          </div>
+          <span class="text-muted small">{{ product.stock }} in stock</span>
+        </div>
+        <div class="d-flex gap-3 flex-wrap">
+          <button type="submit" class="btn btn-accent px-4"><i class="bi bi-bag-plus me-2"></i>Add to Cart</button>
+          <a href="{{ url_for('products') }}" class="btn btn-outline-secondary px-4">Continue Shopping</a>
+        </div>
+      </form>
+      {% else %}
+        <div class="mt-4 p-3 rounded" style="background:rgba(255,79,106,0.1); border:1px solid rgba(255,79,106,0.3);">
+          <p class="mb-0 text-danger"><i class="bi bi-exclamation-circle me-2"></i>This product is currently out of stock.</p>
+        </div>
+      {% endif %}
+
+      <div class="mt-4 pt-4" style="border-top:1px solid var(--border);">
+        <div class="d-flex gap-4 text-muted small">
+          <span><i class="bi bi-truck me-1"></i> Free shipping over $50</span>
+          <span><i class="bi bi-shield-check me-1"></i> Secure checkout</span>
+          <span><i class="bi bi-arrow-repeat me-1"></i> 30-day returns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}

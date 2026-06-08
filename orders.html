@@ -1,0 +1,40 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Admin Orders{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+  <h2 style="font-family:'Syne',sans-serif;" class="mb-0">Orders</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    {% for status in ['', 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'] %}
+    <a href="{{ url_for('admin_orders', status=status) }}"
+       class="category-pill {% if status_filter == status %}active{% endif %}"
+       style="font-size:0.75rem; padding:6px 12px;">
+      {{ status or 'All' }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="admin-table-card">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td class="text-accent fw-bold">#{{ order.id }}</td>
+        <td>{{ order.username }}</td>
+        <td class="fw-bold">₹{{ '%.2f'|format(order.total_amount) }}</td>
+        <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+        <td class="text-muted small">{{ order.order_date.strftime('%b %d, %Y') if order.order_date else '-' }}</td>
+        <td>
+          <a href="{{ url_for('admin_order_detail', order_id=order.id) }}" class="btn-outline-accent btn-sm">
+            <i class="bi bi-eye me-1"></i>View
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not orders %}<div class="text-center py-4 text-muted">No orders found</div>{% endif %}
+</div>
+{% endblock %}

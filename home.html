@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container position-relative z-1">
+    <div class="row align-items-center">
+      <div class="col-lg-7 fade-in-up">
+        <p class="section-label mb-3">New Season Arrivals</p>
+        <h1 class="hero-title">Shop the <span class="hero-accent">Future</span> of Retail</h1>
+        <p class="hero-subtitle mt-3">Discover curated products across every category. Premium quality, competitive prices, fast delivery.</p>
+        <div class="d-flex gap-3 mt-4">
+          <a href="{{ url_for('products') }}" class="btn btn-accent btn-lg px-4">Shop Now <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="#featured" class="btn btn-outline-secondary btn-lg px-4">Browse Categories</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num">10K+</div>
+            <div class="hero-stat-label">Products</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">50K+</div>
+            <div class="hero-stat-label">Customers</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">99%</div>
+            <div class="hero-stat-label">Satisfaction</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="hero-visual fade-in-up delay-2">
+          <svg viewBox="0 0 400 400" width="400" height="400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00e5a0" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#00e5a0" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="180" fill="url(#glow)"/>
+            <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(0,229,160,0.15)" stroke-width="1"/>
+            <circle cx="200" cy="200" r="80" fill="none" stroke="rgba(0,229,160,0.1)" stroke-width="1"/>
+            <text x="200" y="215" text-anchor="middle" font-size="80" fill="rgba(0,229,160,0.6)">⬡</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="featured" class="py-5" style="background:var(--bg-secondary); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="container">
+    <p class="section-label">Browse By</p>
+    <h2 class="section-title">Categories</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('products') }}" class="category-pill active"><i class="bi bi-grid-3x3-gap"></i> All</a>
+      {% for cat in categories %}
+      <a href="{{ url_for('products', category=cat.id) }}" class="category-pill">{{ cat.category_name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <p class="section-label">Handpicked</p>
+        <h2 class="section-title mb-0">Featured Products</h2>
+      </div>
+      <a href="{{ url_for('products') }}" class="btn-outline-accent">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for product in featured %}
+      <div class="col-sm-6 col-lg-3 fade-in-up">
+        <div class="product-card">
+          <div class="product-img-wrapper">
+            {% if product.image %}
+              <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+            {% else %}
+              <div class="product-placeholder">
+                {% set icons = ['🎧','⌚','🖥️','⌨️','👕','👟','📚','🌿','🏋️','💄'] %}
+                {{ icons[loop.index0 % icons|length] }}
+              </div>
+            {% endif %}
+            {% if product.stock == 0 %}
+              <span class="product-badge out-of-stock-badge">Out of Stock</span>
+            {% elif product.stock < 5 %}
+              <span class="product-badge">Low Stock</span>
+            {% endif %}
+          </div>
+          <div class="product-body">
+            {% if product.category_name %}<div class="product-category">{{ product.category_name }}</div>{% endif %}
+            <h6 class="product-name">{{ product.name }}</h6>
+            <p class="product-desc">{{ product.description or 'Quality product at great price.' }}</p>
+            <div class="product-footer">
+              <div class="product-price">₹{{ '%.2f'|format(product.price) }}</div>
+              <a href="{{ url_for('product_details', product_id=product.id) }}" class="btn-cart">
+                <i class="bi bi-eye"></i> View
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- VALUE PROPS -->
+<section class="py-5" style="border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="stat-card p-4">
+          <div class="stat-icon accent mx-auto mb-3"><i class="bi bi-truck"></i></div>
+          <h6 style="font-family:'Syne',sans-serif;">Free Shipping</h6>
+          <p class="text-muted small mb-0">On orders over $50</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card p-4">
+          <div class="stat-icon blue mx-auto mb-3"><i class="bi bi-shield-check"></i></div>
+          <h6 style="font-family:'Syne',sans-serif;">Secure Payments</h6>
+          <p class="text-muted small mb-0">256-bit SSL encryption</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card p-4">
+          <div class="stat-icon purple mx-auto mb-3"><i class="bi bi-arrow-repeat"></i></div>
+          <h6 style="font-family:'Syne',sans-serif;">Easy Returns</h6>
+          <p class="text-muted small mb-0">30-day return policy</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card p-4">
+          <div class="stat-icon orange mx-auto mb-3"><i class="bi bi-headset"></i></div>
+          <h6 style="font-family:'Syne',sans-serif;">24/7 Support</h6>
+          <p class="text-muted small mb-0">Always here for you</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

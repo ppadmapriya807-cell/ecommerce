@@ -1,0 +1,83 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+  <h2 style="font-family:'Syne',sans-serif; letter-spacing:-0.5px;">Dashboard</h2>
+  <p class="text-muted">Welcome back, {{ session.get('username') }}. Here's what's happening.</p>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card accent">
+      <div class="stat-icon accent"><i class="bi bi-people"></i></div>
+      <div class="stat-value" data-count="{{ total_users }}">{{ total_users }}</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card blue">
+      <div class="stat-icon blue"><i class="bi bi-box-seam"></i></div>
+      <div class="stat-value" data-count="{{ total_products }}">{{ total_products }}</div>
+      <div class="stat-label">Products</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card purple">
+      <div class="stat-icon purple"><i class="bi bi-receipt"></i></div>
+      <div class="stat-value" data-count="{{ total_orders }}">{{ total_orders }}</div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card orange">
+      <div class="stat-icon orange"><i class="bi bi-currency-dollar"></i></div>
+      <div class="stat-value" data-count="{{ '%.0f'|format(revenue) }}" data-prefix="₹">₹{{ '%.0f'|format(revenue) }}</div>
+      <div class="stat-label">Revenue</div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Stats + Recent Orders -->
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="admin-table-card h-100">
+      <div class="admin-table-header">
+        <h6 style="font-family:'Syne',sans-serif;" class="mb-0">Order Status</h6>
+      </div>
+      <div class="p-3">
+        {% for stat in order_stats %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="status-badge status-{{ stat.status }}">{{ stat.status }}</span>
+          <span class="fw-bold" style="font-family:'Syne',sans-serif;">{{ stat.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="admin-table-card">
+      <div class="admin-table-header">
+        <h6 style="font-family:'Syne',sans-serif;" class="mb-0">Recent Orders</h6>
+        <a href="{{ url_for('admin_orders') }}" class="btn-outline-accent btn-sm">View All</a>
+      </div>
+      <table class="table table-hover mb-0">
+        <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td class="text-accent fw-bold">#{{ order.id }}</td>
+            <td>{{ order.username }}</td>
+            <td>₹{{ '%.2f'|format(order.total_amount) }}</td>
+            <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+            <td class="text-muted small">{{ order.order_date.strftime('%b %d') if order.order_date else '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

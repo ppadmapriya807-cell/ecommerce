@@ -1,0 +1,47 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Users{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+  <h2 style="font-family:'Syne',sans-serif;" class="mb-0">Users</h2>
+</div>
+
+<div class="admin-table-card">
+  <table class="table table-hover mb-0">
+    <thead><tr>
+      <th>#</th><th>Username</th><th>Email</th><th>Joined</th><th>Orders</th><th>Status</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td class="text-muted">{{ user.id }}</td>
+        <td class="fw-bold">{{ user.username }}</td>
+        <td class="text-muted small">{{ user.email }}</td>
+        <td class="text-muted small">{{ user.created_at.strftime('%b %d, %Y') if user.created_at else '-' }}</td>
+        <td><span class="status-badge status-Processing">{{ user.order_count }}</span></td>
+        <td>
+          {% if user.is_blocked %}
+            <span class="status-badge status-Cancelled">Blocked</span>
+          {% else %}
+            <span class="status-badge status-Delivered">Active</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="d-flex gap-2">
+            <form method="POST" action="{{ url_for('admin_toggle_user', user_id=user.id) }}">
+              <button type="submit" class="btn-outline-accent btn-sm" title="{{ 'Unblock' if user.is_blocked else 'Block' }}">
+                <i class="bi bi-{{ 'unlock' if user.is_blocked else 'slash-circle' }}"></i>
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}" onsubmit="return confirm('Delete user permanently?')">
+              <button type="submit" class="btn-sm-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not users %}<div class="text-center py-4 text-muted">No users found</div>{% endif %}
+</div>
+{% endblock %}

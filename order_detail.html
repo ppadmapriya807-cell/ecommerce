@@ -1,0 +1,63 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+  <a href="{{ url_for('admin_orders') }}" class="btn-outline-accent"><i class="bi bi-arrow-left"></i></a>
+  <h2 style="font-family:'Syne',sans-serif;" class="mb-0">Order #{{ order.id }}</h2>
+  <span class="status-badge status-{{ order.status }}">{{ order.status }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="admin-table-card mb-4">
+      <div class="admin-table-header"><h6 style="font-family:'Syne',sans-serif;" class="mb-0">Items</h6></div>
+      <table class="table mb-0">
+        <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ '%.2f'|format(item.price) }}</td>
+            <td class="text-accent fw-bold">₹{{ '%.2f'|format(item.price * item.quantity) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="d-flex justify-content-end p-3" style="border-top:1px solid var(--border);">
+        <span class="me-3 fw-bold">Order Total:</span>
+        <span class="text-accent fw-bold" style="font-family:'Syne',sans-serif; font-size:1.1rem;">₹{{ '%.2f'|format(order.total_amount) }}</span>
+      </div>
+    </div>
+
+    <!-- Update Status -->
+    <div class="form-card">
+      <h6 style="font-family:'Syne',sans-serif;" class="mb-3">Update Order Status</h6>
+      <form method="POST" action="{{ url_for('admin_update_order', order_id=order.id) }}" class="d-flex gap-3 align-items-center">
+        <select name="status" class="form-select" style="max-width:200px;">
+          {% for status in ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'] %}
+          <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-accent">Update</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="form-card mb-3">
+      <h6 style="font-family:'Syne',sans-serif;" class="mb-3"><i class="bi bi-person me-2 text-accent"></i>Customer</h6>
+      <p class="mb-1 fw-bold">{{ order.username }}</p>
+      <p class="text-muted small mb-0"><i class="bi bi-envelope me-1"></i>{{ order.email }}</p>
+    </div>
+    <div class="form-card">
+      <h6 style="font-family:'Syne',sans-serif;" class="mb-3"><i class="bi bi-geo-alt me-2 text-accent"></i>Shipping</h6>
+      <p class="mb-1 fw-bold">{{ order.shipping_name }}</p>
+      <p class="text-muted small mb-1">{{ order.shipping_address }}</p>
+      <p class="text-muted small mb-1">{{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_zip }}</p>
+      <p class="text-muted small"><i class="bi bi-phone me-1"></i>{{ order.shipping_phone }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
